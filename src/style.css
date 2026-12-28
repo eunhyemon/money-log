@@ -321,7 +321,7 @@ label{font-size:14px;color:#444444}
 .metric-income .metric-label svg,
 .metric-expense .metric-label svg { color: #191919; }
 .transaction-name { display: inline-flex; align-items: center; gap: 8px; }
-.category-emoji { flex: none; font: 18px/1.15 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; }
+.category-emoji { flex: none; font: 400 18px/1.15 Mona12,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; }
 .calendar-grid {
   background: #202024;
   color: #fafafa;
