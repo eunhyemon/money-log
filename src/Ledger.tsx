@@ -15,7 +15,7 @@ const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
 const monthLabel=(m:string)=>m.slice(0,4)+'년 '+Number(m.slice(5))+'월';
 const empty=(date:string):Tx=>({date,type:'expense',merchant:'',amount:0,category:'식비',method:'신용카드',dueMonth:null,note:'',installments:[]});
 const categoryEmoji: Record<string,string> = {
-  '식비':'🍚','카페':'☕','카페·간식':'☕','간식':'🍪','생활':'🧴','교통':'🚇','쇼핑':'🛍️',
+  '식비':'🍚','카페':'☕','카페·간식':'☕','간식':'🍪','생활':'🧴','교통':'🚇','쇼핑':'🛍',
   '취미':'🎨','호두':'🐈','의료':'🩹','고정비':'🏠','여행':'🧳','기타':'🧾','급여':'💼',
   '기타수입':'💰','저축':'🐷','저축 인출':'🏦'
 };
@@ -101,7 +101,7 @@ export default function Ledger({onLogout}:{onLogout:()=>void}){
    {purchaseRows.length ? <ul>
     {purchaseRows.slice(0,6).map(row=><li key={row.id}>
      <time dateTime={row.date}>{row.date.slice(5).replace('-','.')}</time>
-     <span className="receipt-item-name"><span aria-hidden="true">{categoryEmoji[row.category]??'🧾'}</span> {row.merchant}</span>
+     <span className="receipt-item-name"><span className="category-emoji" aria-hidden="true">{categoryEmoji[row.category]??'🧾'}</span> {row.merchant}</span>
      <span className="receipt-leader" aria-hidden="true"/>
      <strong className={'tx-'+row.type}>{signed(row)}{won(row.amount)}</strong>
     </li>)}
