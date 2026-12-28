@@ -565,3 +565,9 @@ body, button, input, select, textarea {
 }
 .ledger-frame .app main { min-width: 0; }
 .ledger-frame .modal { width: min(100%, 436px); }
+
+/* Black surround for the centered receipt, outside the mobile-width column. */
+@media (min-width: 461px) {
+  body:has(.ledger-frame) { background: #141414; }
+  .ledger-frame { background: var(--base); min-height: 100vh; }
+}
