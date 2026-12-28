@@ -1,5 +1,5 @@
 import {useState,FormEvent} from 'react';
-import {Plus,Heart,Image,ExternalLink,Pencil,Trash2,X,Check} from 'lucide-react';
+import {Plus,Heart,Image,ExternalLink,Pencil,Trash2,X,Check} from './PixelIcons';
 import {supabase} from './supabase';
 export type Wish={id?:string;name:string;image_url:string;product_url:string;price:number;currency:string;category:string;priority:string;target_month:string|null;note:string;status:'wish'|'purchased'|'skipped';transaction_id?:string|null};
 const blank=(month:string):Wish=>({name:'',image_url:'',product_url:'',price:0,currency:'KRW',category:'쇼핑',priority:'normal',target_month:month,note:'',status:'wish'});
