@@ -571,3 +571,23 @@ body, button, input, select, textarea {
   body:has(.ledger-frame) { background: #141414; }
   .ledger-frame { background: var(--base); min-height: 100vh; }
 }
+
+/* Dark backing for the paper, including the navigation and date controls. */
+.ledger-frame { background: #141414; }
+.ledger-frame .app aside { background: #141414; border-color: #515157; }
+.ledger-frame .app aside .mobile-menu-toggle,
+.ledger-frame .app aside .mobile-menu-current,
+.ledger-frame .app aside .nav,
+.ledger-frame .ledger-heading,
+.ledger-frame .monthline { color: #f5f5f5; }
+.ledger-frame .app aside nav { border-color: #707078; }
+.ledger-frame .app aside .nav:hover { background: #303034; }
+.ledger-frame .app aside .nav.active,
+.ledger-frame .ledger-heading .primary { background: #f5f5f5; color: #141414; }
+.ledger-frame .ledger-heading { border-color: #85858c; }
+.ledger-frame .monthline .textbtn,
+.ledger-frame .monthline .icon-btn { color: #f5f5f5; }
+.ledger-frame .monthline .icon-btn:hover { background: #303034; }
+.ledger-frame .app aside button:focus-visible,
+.ledger-frame .ledger-heading button:focus-visible,
+.ledger-frame .monthline button:focus-visible { outline-color: #f5f5f5; }
