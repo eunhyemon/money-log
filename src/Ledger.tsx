@@ -3,7 +3,7 @@ import PasswordChange from './PasswordChange';
 import Wishlist,{type Wish} from './Wishlist';
 import {Installment,TxType,shift,isSavings,splitInstallments,totalPayment,validInstallments} from './finance';
 import {useEffect,useMemo,useState,FormEvent} from 'react';
-import {LayoutDashboard, List, CreditCard, Wallet, Settings, Plus, ChevronLeft, ChevronRight, Lock, Download, X, Pencil, Trash2, Search, ArrowUpRight, ArrowDownLeft, CalendarDays, Check, FileText, Menu, PiggyBank, Heart} from 'lucide-react';
+import {LayoutDashboard, List, CreditCard, Wallet, Settings, Plus, ChevronLeft, ChevronRight, Lock, Download, X, Pencil, Trash2, Search, ArrowUpRight, ArrowDownLeft, CalendarDays, Check, FileText, Menu, PiggyBank, Heart} from './PixelIcons';
 
 type Tx={id?:string;date:string;type:TxType;merchant:string;amount:number;category:string;method:string;dueMonth:string|null;note:string;source?:string;installments:Installment[]};
 type Budget={month:string;amount:number;saving_target:number};
