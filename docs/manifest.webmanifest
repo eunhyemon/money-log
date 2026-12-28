@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "MONEY LOG",
-  "short_name": "MONEY LOG",
+  "name": "Budget Book",
+  "short_name": "Budget Book",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
@@ -10,9 +10,9 @@
   "theme_color": "#ffffff",
   "icons": [
     {
-      "src": "./favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./budget-book-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
