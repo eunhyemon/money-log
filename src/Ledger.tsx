@@ -3,7 +3,7 @@ import PasswordChange from './PasswordChange';
 import Wishlist,{type Wish} from './Wishlist';
 import {Installment,TxType,shift,isSavings,splitInstallments,totalPayment,validInstallments} from './finance';
 import {useEffect,useMemo,useState,FormEvent} from 'react';
-import {LayoutDashboard, List, CreditCard, Wallet, Settings, Plus, ChevronLeft, ChevronRight, Lock, Download, X, Pencil, Trash2, Search, ArrowUpRight, ArrowDownLeft, CalendarDays, Check, FileText, Menu, PiggyBank, Heart} from './PixelIcons';
+import {LayoutDashboard, List, CreditCard, Wallet, Settings, Plus, ChevronLeft, ChevronRight, Lock, Download, X, Pencil, Trash2, Search, ArrowUpRight, ArrowDownLeft, CalendarDays, Check, FileText, Menu, PiggyBank, Heart, stampIcons} from './PixelIcons';
 
 type Tx={id?:string;date:string;type:TxType;merchant:string;amount:number;category:string;method:string;dueMonth:string|null;note:string;source?:string;installments:Installment[]};
 type Budget={month:string;amount:number;saving_target:number};
@@ -35,7 +35,16 @@ const printer = String.raw`   .--------.
      '^^^^'`;
 const compactDayAmount = new Intl.NumberFormat('ko-KR',{notation:'compact',maximumFractionDigits:1});
 const sections=[{id:'home',name:'홈',icon:LayoutDashboard},{id:'records',name:'거래 내역',icon:List},{id:'calendar',name:'캘린더',icon:CalendarDays},{id:'cards',name:'카드 결제',icon:CreditCard},{id:'budget',name:'예산',icon:Wallet},{id:'savings',name:'저축',icon:PiggyBank},{id:'wishlist',name:'위시리스트',icon:Heart},{id:'settings',name:'관리',icon:Settings}];
-const stampIcons = [Heart, PiggyBank, Wallet, Check, CalendarDays, FileText, CreditCard, ArrowUpRight, Plus, LayoutDashboard, Pencil, Lock];
+function shuffledStamps(year: number, round: number) {
+ const icons = [...stampIcons];
+ let seed = year * 100 + round;
+ for (let index = icons.length - 1; index > 0; index--) {
+  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+  const swap = Math.floor(seed / 4294967296 * (index + 1));
+  [icons[index], icons[swap]] = [icons[swap], icons[index]];
+ }
+ return icons;
+}
 
 function SavingsStamps({year, rows, budgets}: {year: number; rows: Tx[]; budgets: Budget[]}) {
  const cells = Array.from({length: 12}, (_, index) => {
@@ -50,14 +59,17 @@ function SavingsStamps({year, rows, budgets}: {year: number; rows: Tx[]; budgets
   return Array.from({length: days}, (_, day) => ({key: month + '-' + day, filled: day < earned}));
  }).flat();
  const earned = cells.filter(cell => cell.filled).length;
+ const sequence = Array.from(
+  {length: Math.ceil(earned / stampIcons.length)},
+  (_, round) => shuffledStamps(year, round),
+ ).flat();
+ let stampIndex = 0;
  return <section className="panel recent savings-stamps">
   <div className="panel-head"><h2>{year} 저축 도장판</h2><span>{earned} / {cells.length}</span></div>
   <div className="stamp-grid" aria-hidden="true">
-   {cells.map((cell, index) => {
-    // Each calendar slot keeps the same shuffled icon across reloads.
-    const seed = Math.imul(year * 1000 + index, 2654435761) >>> 0;
-    const Stamp = stampIcons[((seed ^ (seed >>> 16)) >>> 0) % stampIcons.length];
-    return <span className="stamp-cell" key={cell.key}>{cell.filled ? <Stamp size={16}/> : <i/>}</span>;
+   {cells.map(cell => {
+    const Stamp = cell.filled ? sequence[stampIndex++] : null;
+    return <span className="stamp-cell" key={cell.key}>{Stamp ? <Stamp size={16}/> : <i/>}</span>;
    })}
   </div>
   <p className="muted">월별 순저축이 목표에 가까워질수록 그달의 점이 도장으로 바뀌어요.</p>
