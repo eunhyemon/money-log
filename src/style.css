@@ -689,3 +689,5 @@ button, input, select, textarea { border-radius: 0; }
 .app .transaction-tag.tx-tag-expense { background: var(--accent-lilac); color: #191919; }
 .app .transaction-tag.tx-tag-saving { background: var(--accent-green); color: #191919; }
 .mobile-meta .transaction-tag { padding: 0 3px; }
+
+.monthctrl[aria-label="결제 내역 페이지"] { justify-content: center; margin-top: 12px; }
