@@ -308,3 +308,45 @@ label{font-size:14px;color:#444444}
 .record-sums{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:flex-end}.record-sums span{display:flex;align-items:center;gap:6px}.record-sums b{font-size:14px;font-variant-numeric:tabular-nums}
 .day-totals{display:flex;flex-direction:column;gap:1px;align-items:center;max-width:100%;width:100%}.calendar-day{min-height:86px}.day-amount{font-weight:600;line-height:1.35}.day-totals .muted{margin-top:0;font-size:12px;font-weight:400}
 @media(max-width:720px){.record-total{align-items:flex-start;flex-direction:column;gap:7px}.record-sums{justify-content:flex-start;gap:12px}.calendar-day{min-height:76px}.day-amount{font-size:10px}.metric-expense .metric-label svg,.metric-income .metric-label svg{padding:3px}}
+
+/* Neon fills pair with darker labels for readability on paper. */
+:root {
+  --neon-green: #b8ff24;
+  --neon-pink: #ff58d6;
+  --income: #326300;
+  --expense: #a51876;
+  --income-soft: var(--neon-green);
+  --expense-soft: var(--neon-pink);
+}
+.metric-income .metric-label svg,
+.metric-expense .metric-label svg { color: #191919; }
+.transaction-name { display: inline-flex; align-items: center; gap: 8px; }
+.category-emoji { flex: none; font: 18px/1.15 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; }
+.calendar-grid {
+  background: #20231f;
+  color: #fafaf7;
+  padding: 12px;
+  border-radius: 14px;
+}
+.calendar-week, .calendar-grid .day-amount.muted { color: #c9cbc4; }
+.calendar-day { color: inherit; }
+.calendar-day:hover, .calendar-day.selected { background: #343831; }
+.calendar-day .day-number { background: transparent; color: inherit; }
+.calendar-day .day-number.is-today { outline-color: #fafaf7; }
+.calendar-day.day-expense .day-number { background: var(--neon-pink); color: #191919; }
+.calendar-day.day-income .day-number { background: var(--neon-green); color: #191919; }
+.calendar-day.day-mixed .day-number {
+  background: linear-gradient(135deg,var(--neon-pink) 50%,var(--neon-green) 50%);
+  color: #191919;
+}
+.calendar-day.selected .day-number { box-shadow: 0 0 0 2px #20231f,0 0 0 3px #fafaf7; }
+.calendar-grid .tx-expense { color: var(--neon-pink); }
+.calendar-grid .tx-income { color: var(--neon-green); }
+@media(max-width:720px) {
+  .app aside { padding: 6px 10px; }
+  .app aside .side-bottom { display: none; }
+  .app aside nav { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1px; }
+  .app aside .nav { min-height: 37px; padding: 3px 2px; font-size: 11px; }
+  .app aside .nav svg { width: 15px; height: 15px; }
+  .calendar-grid { padding: 7px 4px; }
+}
