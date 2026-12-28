@@ -111,7 +111,37 @@ label{display:block;font-size:13px;font-weight:650;color:#636363;margin:13px 0 6
 .amount-input{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:6px;padding:4px 12px;font-size:22px}
 .amount-input input{border:none;font-size:25px;font-weight:620;letter-spacing:-1px;padding:7px 0;box-shadow:none}
 .amount-input span{color:#868686}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.form-grid > div {
+  min-width: 0;
+}
+
+.form-grid input:is([type="date"], [type="month"]),
+.form-grid select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 46px;
+}
+
+.form-grid input:is([type="date"], [type="month"])::-webkit-date-and-time-value {
+  min-width: 0;
+  margin: 0;
+  text-align: left;
+}
+
+@media (max-width: 360px) {
+  .modal .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .full{width:100%;margin-top:22px}
 .alert{padding:12px 15px;background:#ececec;color:#535353;border-radius:6px;margin-bottom:12px}
 .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--dark);color:white;padding:12px 20px;border-radius:7px;z-index:20;display:flex;gap:9px;align-items:center;box-shadow:0 8px 30px #00000022;white-space:nowrap}
