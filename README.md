@@ -7,6 +7,7 @@ No actual transactions or owner credentials are included in source.
 
 1. Create a dedicated Supabase project (free plan if available).
 2. Run `supabase/001_create_ledger.sql` in SQL Editor or apply it as a migration.
+   Run `supabase/003_installments_and_savings.sql` after the initial schema.
 3. In Authentication > Users, create a user for yourself. Keep the password private. Disable new user signups in Auth settings.
 4. Register the newly created user's UUID in the private owner table using the example SQL. Until registered, every login is denied.
 5. `public/config.js` and the CSP in index.html identify the configured Supabase project. Only a browser-safe publishable key is included. Never use service_role or secret keys.
@@ -20,3 +21,7 @@ GitHub Pages hosts public static files; real transactions never appear in the re
 `npm ci`, then `npm run dev`.
 
 Data is stored in Supabase, not in the browser. The browser stores its authenticated session token to keep you signed in. Log out on shared devices.
+
+## Accounting
+
+Purchase dates are preserved. Installment expense totals and budgets recognize principal plus fees in each scheduled billing month; ordinary transactions use their original date. Savings contributions and withdrawals are separate from consumer expenses, and monthly savings goals are independent of spending budgets. Card fees are manually entered; they are not bank-generated estimates.

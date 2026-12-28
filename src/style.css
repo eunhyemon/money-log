@@ -285,3 +285,12 @@ label{font-size:14px;color:#444444}
  .login-box{padding:28px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+.savings-summary{display:flex;align-items:center;gap:24px;margin-top:14px;padding:18px 24px}
+.savings-summary strong{display:block;font-size:25px;letter-spacing:-.7px}
+.saving-mini{flex:1;min-width:0}.saving-mini .progress{margin-top:8px}
+.goal-form{display:flex;gap:12px;align-items:stretch;max-width:490px}
+.goal-form .amount-input{flex:1;min-width:0}
+.due-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 0;border-bottom:1px solid var(--line)}
+.due-row:last-child{border:0}.due-row small{display:block;color:var(--sub);font-size:12px;margin-top:3px}.due-right{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.installment-box{margin-top:12px;background:#f7f7f7;padding:14px;border:1px solid var(--line);border-radius:8px}.installment-box .panel-head{margin-bottom:6px}.installment-box h2{font-size:15px}.installment-box .muted{font-size:12px;margin:0 0 8px}.installment-grid{display:grid;grid-template-columns:76px 1fr 1fr;align-items:center;gap:7px;margin:7px 0}.installment-grid input{padding:8px 6px;font-size:13px}.installment-grid span{font-size:12px;font-variant-numeric:tabular-nums}.installment-grid small{display:block;color:var(--sub)}.installment-labels{color:var(--sub);margin-top:12px}.installment-totals{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:12px 0 5px;margin-top:12px}.installment-box .alert{margin:8px 0 0;font-size:12px}.type-switch button{font-size:13px}
+@media(max-width:720px){nav{grid-template-columns:repeat(6,minmax(0,1fr))}.nav{font-size:10px}.savings-summary{gap:12px;flex-wrap:wrap;padding:16px}.savings-summary strong{font-size:22px}.saving-mini{min-width:90px}.saving-mini .muted{font-size:11px}.goal-form .primary{padding:10px}.due-row{gap:8px}.due-row small{font-size:11px}.installment-grid{grid-template-columns:67px 1fr 1fr}}
