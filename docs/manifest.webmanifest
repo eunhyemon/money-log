@@ -10,7 +10,7 @@
   "theme_color": "#ffffff",
   "icons": [
     {
-      "src": "./budget-book-icon.png",
+      "src": "./budget-book-mono.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
