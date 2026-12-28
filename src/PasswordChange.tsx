@@ -1,5 +1,5 @@
 import {useState,FormEvent} from 'react';
-import {KeyRound,Check} from 'lucide-react';
+import {KeyRound,Check} from './PixelIcons';
 import {supabase} from './supabase';
 export default function PasswordChange(){
  const [open,setOpen]=useState(false),[current,setCurrent]=useState(''),[next,setNext]=useState(''),[confirm,setConfirm]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[success,setSuccess]=useState(false);
