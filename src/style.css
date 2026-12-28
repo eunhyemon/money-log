@@ -327,7 +327,7 @@ label{font-size:14px;color:#444444}
 .opening-form{margin-top:16px}.records-panel .panel-head{flex-wrap:wrap}.view-switch{flex:none}.view-switch button{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}.record-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.record-toolbar .search{flex:1;min-width:130px}.record-toolbar .search input{width:100%}.record-toolbar select{width:auto}.category-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}.category-filter button{border:1px solid var(--line);padding:7px 12px;font-size:13px;white-space:nowrap}.category-filter .selected{background:var(--ink);color:white;border-color:var(--ink)}.record-total{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:14px}.record-total span{font-size:13px;color:var(--sub)}.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}.calendar-week{font-size:13px;color:var(--sub);padding:8px 0}.calendar-day{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 1px;min-width:0;min-height:76px}.calendar-day:hover{background:var(--soft)}.day-number{width:34px;height:34px;display:grid;place-items:center;background:#f4f4f4;font-weight:600}.day-number.is-today{outline:1px solid var(--ink)}.calendar-day.selected .day-number{background:var(--ink);color:white}.calendar-day.selected{background:#f6f6f6}.day-amount{font-size:12px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.day-head{border-top:1px solid var(--line);padding-top:18px;margin-top:20px}.wish-head{flex-wrap:wrap}.wish-switch{max-width:100%;flex-wrap:wrap}.wish-switch button{white-space:nowrap}.wish-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:14px}.wish-card{border:1px solid var(--line);overflow:hidden;min-width:0}.wish-img{aspect-ratio:1;background:#f2f2f2;display:grid;place-items:center;color:#aaa;overflow:hidden}.wish-img img{width:100%;height:100%;object-fit:contain}.wish-content{padding:15px;display:flex;flex-direction:column;gap:8px}.wish-content h2{overflow-wrap:anywhere}.wish-content strong{font-size:21px}.wish-content small{color:var(--sub);overflow-wrap:anywhere}.wish-tags{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.wish-tags .muted{margin:0;font-size:12px}.wish-actions{display:flex;justify-content:flex-end}.wish-content .tag{align-self:flex-start}.wish-content .primary,.wish-content .outline{padding:9px;white-space:normal}.wish-metrics .hero strong{font-size:clamp(20px,2.5vw,31px)}
 @container ledger (max-width: 720px){nav{grid-template-columns:repeat(7,minmax(0,1fr))}.nav{font-size:10px;min-width:0}.calendar-grid{gap:2px}.calendar-day{min-height:64px;padding:5px 0}.day-number{width:28px;height:28px;font-size:13px}.day-amount{font-size:10px}.wish-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.wish-content{padding:10px}.wish-content h2{font-size:15px}.wish-switch button{font-size:12px}.record-toolbar select{max-width:48%}.record-total span{font-size:12px}.category-filter{gap:4px}.category-filter button{padding:6px 9px;font-size:12px}}
 /* Transaction accents: semantic colors only, neutral layout retained. */
-:root{--expense:#bd3d50;--income:#2862bb;--expense-soft:#fff0f1;--income-soft:#edf4ff}
+:root{--expense:#191919;--income:#191919;--expense-soft:#fff0f1;--income-soft:#edf4ff}
 .tx-expense,.metric-expense strong,.metric-expense .metric-label svg{color:var(--expense)}
 .tx-income,.metric-income strong,.metric-income .metric-label svg{color:var(--income)}
 .metric-expense .metric-label svg,.metric-income .metric-label svg{box-sizing:content-box;padding:5px;}
@@ -341,12 +341,12 @@ label{font-size:14px;color:#444444}
 
 /* Neon fills pair with darker labels for readability on paper. */
 :root {
-  --neon-green: #b8ff24;
-  --neon-pink: #ff58d6;
-  --income: #326300;
-  --expense: #a51876;
-  --income-soft: var(--neon-green);
-  --expense-soft: var(--neon-pink);
+  --accent-green: #62d98c;
+  --accent-lilac: #d9cdff;
+  --income: #191919;
+  --expense: #191919;
+  --income-soft: var(--accent-green);
+  --expense-soft: var(--accent-lilac);
 }
 .metric-income .metric-label svg,
 .metric-expense .metric-label svg { color: #191919; }
@@ -363,15 +363,15 @@ label{font-size:14px;color:#444444}
 .calendar-day:hover, .calendar-day.selected { background: #343439; }
 .calendar-day .day-number { background: transparent; color: inherit; }
 .calendar-day .day-number.is-today { outline-color: #fafafa; }
-.calendar-day.day-expense .day-number { background: var(--neon-pink); color: #191919; }
-.calendar-day.day-income .day-number { background: var(--neon-green); color: #191919; }
+.calendar-day.day-expense .day-number { background: var(--accent-lilac); color: #191919; }
+.calendar-day.day-income .day-number { background: var(--accent-green); color: #191919; }
 .calendar-day.day-mixed .day-number {
-  background: linear-gradient(135deg,var(--neon-pink) 50%,var(--neon-green) 50%);
+  background: linear-gradient(135deg,var(--accent-lilac) 50%,var(--accent-green) 50%);
   color: #191919;
 }
 .calendar-day.selected .day-number { box-shadow: 0 0 0 2px #202024,0 0 0 3px #fafafa; }
-.calendar-grid .tx-expense { color: var(--neon-pink); }
-.calendar-grid .tx-income { color: var(--neon-green); }
+.calendar-grid .tx-expense { color: var(--accent-lilac); }
+.calendar-grid .tx-income { color: var(--accent-green); }
 @container ledger (max-width: 720px) {
   .app aside { padding: 6px 10px; }
   .app aside .side-bottom { display: none; }
@@ -443,8 +443,8 @@ body, button, input, select, textarea {
 }
 .receipt-amounts dd { margin: 0; text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .receipt-mark { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; color: #18181b; font-weight: 700; }
-.income-mark { background: var(--neon-green); }
-.expense-mark { background: var(--neon-pink); }
+.income-mark { background: var(--accent-green); }
+.expense-mark { background: var(--accent-lilac); }
 .receipt-total { border-block: 1px dashed #85858f; padding: 12px 0; font-weight: 700; }
 .receipt-total strong { text-align: right; overflow-wrap: anywhere; font-size: clamp(22px,5vw,32px); }
 .receipt-note { margin: 16px 0 0; font-size: 12px; text-align: center; color: #5e5e68; }
@@ -515,8 +515,8 @@ body, button, input, select, textarea {
 .selected .date-bracket, .is-today .date-bracket { visibility: visible; }
 .calendar-grid .day-totals { gap: 2px; }
 .calendar-grid .day-amount { padding: 0 3px; font-size: 12px; }
-.calendar-grid .tx-expense { background: var(--neon-pink); color: #1a1a1a; }
-.calendar-grid .tx-income { background: var(--neon-green); color: #1a1a1a; }
+.calendar-grid .tx-expense { background: var(--accent-lilac); color: #1a1a1a; }
+.calendar-grid .tx-income { background: var(--accent-green); color: #1a1a1a; }
 .calendar-grid .day-amount.muted { color: #575760; }
 .day-compact { display: none; }
 @container ledger (max-width: 720px) {
@@ -663,3 +663,20 @@ button, input, select, textarea { border-radius: 0; }
 .login-box .brandmark span { background: currentColor; }
 .login-lock { border: 1px solid var(--line); background: var(--paper); }
 .settings .panel:first-child .panel-head { padding: 12px; }
+
+:root { --green-tint: #dffae8; }
+
+.app .nav.active,
+.app .category-filter .selected,
+.app .type-switch button.selected {
+  background: var(--accent-green);
+  color: var(--ink);
+}
+.app .transaction-switch .tx-choice-expense.selected {
+  background: var(--accent-lilac);
+  color: var(--ink);
+}
+.saving-mini .progress,
+.goal-form + .progress { background: var(--green-tint); }
+.saving-mini .progress > div,
+.goal-form + .progress > div { background: var(--accent-green); }
