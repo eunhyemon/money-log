@@ -69,7 +69,24 @@ export default function Ledger({onLogout}:{onLogout:()=>void}){
  {tab!=='settings'&&<div className="monthline"><div className="monthctrl"><button aria-label="이전 달" className="icon-btn" onClick={()=>setMonth(shift(month,-1))}><ChevronLeft size={20}/></button><span><CalendarDays size={16}/>{monthLabel(month)}</span><button aria-label="다음 달" className="icon-btn" onClick={()=>setMonth(shift(month,1))}><ChevronRight size={20}/></button></div><button className="textbtn" onClick={()=>setMonth(today().slice(0,7))}>이번 달</button></div>}
  {error&&<div className="alert" role="alert">{error} <button className="textbtn" onClick={()=>load().catch(e=>setError(e.message))}>다시 불러오기</button></div>}
  {tab==='home'&&<>
- <div className="summary"><section className="metric hero"><div className="metric-label">남은 예산 <Wallet size={17}/></div><strong>{budget?won(budget-spend):'—'}</strong><div className="progress"><div style={{width:budget?Math.min(100,spend/budget*100)+'%':'0%'}}/></div><div className="metric-foot">{budget?won(spend)+' 사용 / '+won(budget):'월 예산을 설정해 주세요.'}<button onClick={()=>setTab('budget')}>설정</button></div></section><section className="metric metric-expense"><div className="metric-label">이번 달 지출 <ArrowUpRight size={18}/></div><strong>{won(spend)}</strong><p>할부는 결제 예정월 기준</p></section><section className="metric metric-income"><div className="metric-label">이번 달 수입 <ArrowDownLeft size={18}/></div><strong>{won(income)}</strong><p>저축 후 잔액 {won(income-spend-netSaved)}</p></section></div>
+ <section className="month-receipt" aria-labelledby="receipt-title">
+  <div className="receipt-heading">
+   <h2 id="receipt-title">월간 정산서</h2>
+   <p>{monthLabel(month)}</p>
+  </div>
+  <dl className="receipt-amounts">
+   <div><dt><span className="receipt-mark income-mark" aria-hidden="true">+</span> 수입</dt><dd>{won(income)}</dd></div>
+   <div><dt><span className="receipt-mark expense-mark" aria-hidden="true">−</span> 지출</dt><dd>{won(spend)}</dd></div>
+   <div><dt>순저축</dt><dd>{won(netSaved)}</dd></div>
+   <div><dt>저축 후 잔액</dt><dd>{won(income-spend-netSaved)}</dd></div>
+  </dl>
+  <div className="receipt-total"><span>남은 예산</span><strong>{budget?won(budget-spend):'—'}</strong></div>
+  <div className="metric-foot">
+   <span>{budget?won(spend)+' 사용 / '+won(budget):'월 예산을 설정해 주세요.'}</span>
+   <button onClick={()=>setTab('budget')}>예산 설정</button>
+  </div>
+  <p className="receipt-note">할부 지출은 결제 예정월 기준</p>
+ </section>
  <div className="savings-summary panel" role="group" aria-label="이번 달 저축"><div><span className="muted">이번 달 순저축</span><strong>{won(netSaved)}</strong></div><div className="saving-mini"><span className="muted">월 목표 {savingGoal?won(savingGoal):"미설정"}</span><div className="progress"><div style={{width:savingGoal?Math.max(0,Math.min(100,netSaved/savingGoal*100))+"%":"0%"}}/></div></div><button className="textbtn" onClick={()=>setTab("savings")}>저축 관리</button></div><div className="panels"><section className="panel"><div className="panel-head"><h2>카테고리별 소비</h2><span>이번 달</span></div>{categories.length?<><div className="segments">{categories.map(c=><div key={c.name} style={{width:c.amount/spend*100+'%',background:c.color}}/>)}</div><div className="cat-list">{categories.map(c=><div key={c.name}><span className="dot" style={{background:c.color}}/><span>{c.name}</span><span className="pct">{Math.round(c.amount/spend*100)}%</span><b>{won(c.amount)}</b></div>)}</div></>:<div className="empty chart-empty"><div className="empty-ring"/><p>지출을 기록하면 분류별로 볼 수 있어요.</p></div>}</section>
  <section className="panel"><div className="panel-head"><h2>카드 결제 예정</h2><button className="textbtn" onClick={()=>setTab('cards')}>자세히</button></div><div className="bar-list">{upcoming.map(p=><div key={p.month}><div><span>{Number(p.month.slice(5))}월</span><b>{won(p.amount)}</b></div><div className="bar"><i style={{width:p.amount/maxDue*100+'%'}}/></div></div>)}</div><p className="muted">할부 원금과 입력한 수수료 포함</p></section></div>
  <section className="panel recent"><div className="panel-head"><h2>최근 거래</h2><button className="textbtn" onClick={()=>setTab('records')}>전체 보기</button></div>{table(purchaseRows,6)}</section></>}
