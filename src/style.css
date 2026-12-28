@@ -137,7 +137,7 @@ label{display:block;font-size:13px;font-weight:650;color:#636363;margin:13px 0 6
   text-align: left;
 }
 
-@media (max-width: 360px) {
+@media (max-width: 600px) {
   .modal .form-grid {
     grid-template-columns: minmax(0, 1fr);
   }
