@@ -323,23 +323,23 @@ label{font-size:14px;color:#444444}
 .transaction-name { display: inline-flex; align-items: center; gap: 8px; }
 .category-emoji { flex: none; font: 18px/1.15 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; }
 .calendar-grid {
-  background: #20231f;
-  color: #fafaf7;
+  background: #202024;
+  color: #fafafa;
   padding: 12px;
   border-radius: 14px;
 }
-.calendar-week, .calendar-grid .day-amount.muted { color: #c9cbc4; }
+.calendar-week, .calendar-grid .day-amount.muted { color: #ccccd1; }
 .calendar-day { color: inherit; }
-.calendar-day:hover, .calendar-day.selected { background: #343831; }
+.calendar-day:hover, .calendar-day.selected { background: #343439; }
 .calendar-day .day-number { background: transparent; color: inherit; }
-.calendar-day .day-number.is-today { outline-color: #fafaf7; }
+.calendar-day .day-number.is-today { outline-color: #fafafa; }
 .calendar-day.day-expense .day-number { background: var(--neon-pink); color: #191919; }
 .calendar-day.day-income .day-number { background: var(--neon-green); color: #191919; }
 .calendar-day.day-mixed .day-number {
   background: linear-gradient(135deg,var(--neon-pink) 50%,var(--neon-green) 50%);
   color: #191919;
 }
-.calendar-day.selected .day-number { box-shadow: 0 0 0 2px #20231f,0 0 0 3px #fafaf7; }
+.calendar-day.selected .day-number { box-shadow: 0 0 0 2px #202024,0 0 0 3px #fafafa; }
 .calendar-grid .tx-expense { color: var(--neon-pink); }
 .calendar-grid .tx-income { color: var(--neon-green); }
 @media(max-width:720px) {
@@ -364,11 +364,11 @@ label{font-size:14px;color:#444444}
   font-display: swap;
 }
 :root {
-  --base: #eae8e1;
-  --paper: #fffdf6;
-  --ink: #25241f;
-  --line: #cbc6b8;
-  --soft: #efede5;
+  --base: #eeeef0;
+  --paper: #ffffff;
+  --ink: #222226;
+  --line: #d2d2d8;
+  --soft: #f2f2f4;
 }
 body, button, input, select, textarea {
   font-family: Mona12, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
@@ -376,10 +376,10 @@ body, button, input, select, textarea {
 .app aside, .app main .panel, .app main .metric, .login-box, .modal { background: var(--paper); }
 .app main .panel, .app main .metric, .primary, .outline, .nav, input, select { border-radius: 2px; }
 .app .nav.active { background: var(--ink); color: var(--paper); }
-.app header { padding-bottom: 15px; border-bottom: 1px dashed #a29c8c; }
+.app header { padding-bottom: 15px; border-bottom: 1px dashed #a0a0aa; }
 .app h1, .app h2 { letter-spacing: 0; font-weight: 700; }
-.app .panel .panel-head { padding-bottom: 12px; border-bottom: 1px dashed #b4ae9f; }
-.app .panel th { border-bottom: 1px dashed #a29c8c; }
+.app .panel .panel-head { padding-bottom: 12px; border-bottom: 1px dashed #b8b8c1; }
+.app .panel th { border-bottom: 1px dashed #a0a0aa; }
 .app .panel td, .app .mobile-record { border-bottom: 1px dashed var(--line); }
 .app .mobile-record:last-child, .app tbody tr:last-child td { border-bottom: 0; }
 .app .tag { border-radius: 2px; background: var(--soft); }
@@ -390,7 +390,7 @@ body, button, input, select, textarea {
   margin: 0 auto 25px;
   padding: clamp(17px, 4vw, 36px);
   background: var(--paper);
-  box-shadow: 0 10px 24px #39342a16;
+  box-shadow: 0 10px 24px #27273116;
 }
 .month-receipt::after {
   content: '';
@@ -401,9 +401,9 @@ body, button, input, select, textarea {
               linear-gradient(225deg,var(--paper) 50%,transparent 51%) 0 0/14px 8px repeat-x;
   pointer-events: none;
 }
-.receipt-heading { text-align: center; padding: 2px 0 18px; border-bottom: 1px dashed #827c6d; }
+.receipt-heading { text-align: center; padding: 2px 0 18px; border-bottom: 1px dashed #85858f; }
 .month-receipt .receipt-heading h2 { font-size: clamp(25px,4vw,36px); }
-.receipt-heading p { margin: 5px 0 0; color: #605b50; }
+.receipt-heading p { margin: 5px 0 0; color: #5e5e68; }
 .receipt-amounts { display: grid; gap: 8px; margin: 17px 0; }
 .receipt-amounts div, .receipt-total {
   display: flex;
@@ -412,12 +412,12 @@ body, button, input, select, textarea {
   gap: 8px;
 }
 .receipt-amounts dd { margin: 0; text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.receipt-mark { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; color: #1d1c17; font-weight: 700; }
+.receipt-mark { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; color: #18181b; font-weight: 700; }
 .income-mark { background: var(--neon-green); }
 .expense-mark { background: var(--neon-pink); }
-.receipt-total { border-block: 1px dashed #827c6d; padding: 12px 0; font-weight: 700; }
+.receipt-total { border-block: 1px dashed #85858f; padding: 12px 0; font-weight: 700; }
 .receipt-total strong { text-align: right; overflow-wrap: anywhere; font-size: clamp(22px,5vw,32px); }
-.receipt-note { margin: 16px 0 0; font-size: 12px; text-align: center; color: #605b50; }
+.receipt-note { margin: 16px 0 0; font-size: 12px; text-align: center; color: #5e5e68; }
 @media(max-width:720px) {
   .app main { padding-inline: 12px; }
   .app main .panel { padding-inline: 13px; }
