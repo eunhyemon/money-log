@@ -350,3 +350,75 @@ label{font-size:14px;color:#444444}
   .app aside .nav svg { width: 15px; height: 15px; }
   .calendar-grid { padding: 7px 4px; }
 }
+
+@font-face {
+  font-family: Mona12;
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611030023@color-1792-1712/color-1792-1712/Mona12.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Mona12;
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611030026@color-1792-1713/color-1792-1713/Mona12.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --base: #eae8e1;
+  --paper: #fffdf6;
+  --ink: #25241f;
+  --line: #cbc6b8;
+  --soft: #efede5;
+}
+body, button, input, select, textarea {
+  font-family: Mona12, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+}
+.app aside, .app main .panel, .app main .metric, .login-box, .modal { background: var(--paper); }
+.app main .panel, .app main .metric, .primary, .outline, .nav, input, select { border-radius: 2px; }
+.app .nav.active { background: var(--ink); color: var(--paper); }
+.app header { padding-bottom: 15px; border-bottom: 1px dashed #a29c8c; }
+.app h1, .app h2 { letter-spacing: 0; font-weight: 700; }
+.app .panel .panel-head { padding-bottom: 12px; border-bottom: 1px dashed #b4ae9f; }
+.app .panel th { border-bottom: 1px dashed #a29c8c; }
+.app .panel td, .app .mobile-record { border-bottom: 1px dashed var(--line); }
+.app .mobile-record:last-child, .app tbody tr:last-child td { border-bottom: 0; }
+.app .tag { border-radius: 2px; background: var(--soft); }
+.app .calendar-grid { border-radius: 2px; }
+.month-receipt {
+  position: relative;
+  width: min(100%, 510px);
+  margin: 0 auto 25px;
+  padding: clamp(17px, 4vw, 36px);
+  background: var(--paper);
+  box-shadow: 0 10px 24px #39342a16;
+}
+.month-receipt::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -7px;
+  height: 8px;
+  background: linear-gradient(135deg,var(--paper) 50%,transparent 51%) 0 0/14px 8px repeat-x,
+              linear-gradient(225deg,var(--paper) 50%,transparent 51%) 0 0/14px 8px repeat-x;
+  pointer-events: none;
+}
+.receipt-heading { text-align: center; padding: 2px 0 18px; border-bottom: 1px dashed #827c6d; }
+.month-receipt .receipt-heading h2 { font-size: clamp(25px,4vw,36px); }
+.receipt-heading p { margin: 5px 0 0; color: #605b50; }
+.receipt-amounts { display: grid; gap: 8px; margin: 17px 0; }
+.receipt-amounts div, .receipt-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.receipt-amounts dd { margin: 0; text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.receipt-mark { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; color: #1d1c17; font-weight: 700; }
+.income-mark { background: var(--neon-green); }
+.expense-mark { background: var(--neon-pink); }
+.receipt-total { border-block: 1px dashed #827c6d; padding: 12px 0; font-weight: 700; }
+.receipt-total strong { text-align: right; overflow-wrap: anywhere; font-size: clamp(22px,5vw,32px); }
+.receipt-note { margin: 16px 0 0; font-size: 12px; text-align: center; color: #605b50; }
+@media(max-width:720px) {
+  .app main { padding-inline: 12px; }
+  .app main .panel { padding-inline: 13px; }
+}
