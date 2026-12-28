@@ -1,7 +1,7 @@
 import React,{useEffect,useState,FormEvent} from 'react';
 import {createRoot} from 'react-dom/client';
 import type {Session} from '@supabase/supabase-js';
-import {Lock,ArrowRight} from 'lucide-react';
+import {Lock,ArrowRight} from './PixelIcons';
 import {supabase} from './supabase';
 import Ledger from './Ledger';
 import './style.css';
