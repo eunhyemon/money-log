@@ -699,3 +699,13 @@ button, input, select, textarea { border-radius: 0; }
 }
 .budget-stat { border-top: 1px dashed #aaaab2; }
 .receipt-edge .due-row:not(:last-child) { border-bottom: 1px dashed #aaaab2; }
+
+.calendar-panel .record-total {
+  border-block: 1px dashed #aaaab2;
+}
+.calendar-panel .record-total:has(+ .record-total) {
+  margin-bottom: 0;
+}
+.calendar-panel .record-total + .record-total {
+  border-top: 0;
+}
