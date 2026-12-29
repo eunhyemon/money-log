@@ -34,8 +34,8 @@ function reusableTransaction(row: Tx): TransactionTemplate {
 function draftFromTemplate(template: TransactionTemplate, month: string): Tx {
  const [year, monthNumber] = month.split('-').map(Number);
  const lastDay = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
- const {day, ...fields} = template;
- return {...empty(month + '-' + String(Math.min(day, lastDay)).padStart(2, '0')), ...fields};
+ const {day,type,merchant,amount,category,method,note} = template;
+ return {...empty(month + '-' + String(Math.min(day, lastDay)).padStart(2, '0')), type,merchant,amount,category,method,note};
 }
 
 const empty=(date:string):Tx=>({date,type:'expense',merchant:'',amount:0,category:'식비',method:'신용카드',dueMonth:null,note:'',installments:[]});
@@ -97,41 +97,89 @@ function SavingsStamps({year, rows, budgets}: {year: number; rows: Tx[]; budgets
 export default function Ledger({onLogout}:{onLogout:()=>void}){
  const [month,setMonth]=useState(today().slice(0,7)),[tab,setTab]=useState('home'),[rows,setRows]=useState<Tx[]>([]),[budgets,setBudgets]=useState<Budget[]>([]),[loaded,setLoaded]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[editor,setEditor]=useState<Tx|null>(null),[busy,setBusy]=useState(false),[query,setQuery]=useState(''),[filter,setFilter]=useState('all'),[budgetInput,setBudgetInput]=useState(''),[savingGoalInput,setSavingGoalInput]=useState('');
  const [menuOpen,setMenuOpen]=useState(false);
- const [templates, setTemplates] = useState<TransactionTemplate[]>(() => {
-  try {
-   const saved = JSON.parse(localStorage.getItem('budget-book-transaction-templates') || '[]');
-   return Array.isArray(saved) ? saved : [];
-  } catch { return []; }
- });
+ const [templates, setTemplates] = useState<(TransactionTemplate & {id: string})[]>([]);
+ const [templatesReady, setTemplatesReady] = useState(false);
+ const [templateBusy, setTemplateBusy] = useState(false);
  const [templateStatus, setTemplateStatus] = useState('');
- const [templateDraft, setTemplateDraft] = useState<{index: number; value: TransactionTemplate} | null>(null);
- function changeTemplates(next: TransactionTemplate[]) {
+ const [templateDraft, setTemplateDraft] = useState<{id: string; value: TransactionTemplate} | null>(null);
+
+ async function loadTemplates() {
+  if (!supabase) return;
+  setTemplatesReady(false);
+  const legacyKey = 'budget-book-transaction-templates';
+  let legacy: TransactionTemplate[] = [];
   try {
-   localStorage.setItem('budget-book-transaction-templates', JSON.stringify(next));
-   setTemplates(next);
-   setTemplateStatus('템플릿 목록을 저장했어요.');
-   return true;
+   const saved = JSON.parse(localStorage.getItem(legacyKey) || '[]');
+   if (Array.isArray(saved)) legacy = saved;
+  } catch { /* A blocked or unreadable local store does not prevent server access. */ }
+  try {
+   if (legacy.length) {
+    const {error} = await supabase.from('money_log_transaction_templates')
+     .upsert(legacy, {onConflict:'user_id,type,merchant',ignoreDuplicates:true});
+    if (error) throw error;
+   }
+   const {data, error} = await supabase.from('money_log_transaction_templates')
+    .select('id,type,merchant,amount,category,method,note,day').order('merchant');
+   if (error) throw error;
+   setTemplates(data as (TransactionTemplate & {id: string})[]);
+   setTemplatesReady(true);
+   if (legacy.length) {
+    try { localStorage.removeItem(legacyKey); } catch { /* A retry can safely skip existing rows. */ }
+   }
   } catch {
-   setTemplateStatus('이 기기에 템플릿을 저장하지 못했어요.');
-   return false;
+   setTemplateStatus('템플릿을 불러오지 못했어요. 다시 시도해 주세요.');
   }
  }
- function saveTemplateEdit(event: FormEvent) {
+ useEffect(() => { void loadTemplates(); }, []);
+
+ async function storeTemplate(value: TransactionTemplate, id?: string) {
+  if (!supabase || !templatesReady || templateBusy) return false;
+  setTemplateBusy(true);
+  setTemplateStatus('');
+  try {
+   const table = supabase.from('money_log_transaction_templates');
+   const operation = id
+    ? table.update(value).eq('id',id)
+    : table.upsert(value,{onConflict:'user_id,type,merchant'});
+   const {data,error} = await operation.select('id,type,merchant,amount,category,method,note,day').single();
+   if (error) {
+    setTemplateStatus(error.code === '23505' ? '같은 유형에 이미 이 이름으로 저장한 템플릿이 있어요.' : '템플릿을 저장하지 못했어요.');
+    return false;
+   }
+   const saved = data as TransactionTemplate & {id: string};
+   setTemplates(items => [...items.filter(item => item.id !== saved.id),saved].sort((a,b)=>a.merchant.localeCompare(b.merchant,'ko')));
+   setTemplateStatus('템플릿을 저장했어요.');
+   return true;
+  } finally {
+   setTemplateBusy(false);
+  }
+ }
+ async function removeTemplate(id: string) {
+  if (!supabase || !templatesReady || templateBusy) return;
+  setTemplateBusy(true);
+  setTemplateStatus('');
+  try {
+   const {error} = await supabase.from('money_log_transaction_templates').delete().eq('id',id).select('id').single();
+   if (error) {
+    setTemplateStatus('템플릿을 삭제하지 못했어요.');
+    return;
+   }
+   setTemplates(items=>items.filter(item=>item.id!==id));
+   setTemplateStatus('템플릿을 삭제했어요.');
+  } finally {
+   setTemplateBusy(false);
+  }
+ }
+ async function saveTemplateEdit(event: FormEvent) {
   event.preventDefault();
   if (!templateDraft) return;
-  const {index, value} = templateDraft;
+  const {id,value} = templateDraft;
   const merchant = value.merchant.trim();
   if (!merchant) {
    setTemplateStatus('템플릿 이름을 입력해 주세요.');
    return;
   }
-  if (templates.some((item, position) => position !== index && item.type === value.type && item.merchant === merchant)) {
-   setTemplateStatus('같은 유형에 이미 이 이름으로 저장한 템플릿이 있어요.');
-   return;
-  }
-  if (changeTemplates(templates.map((item, position) => position === index ? {...value, merchant} : item))) {
-   setTemplateDraft(null);
-  }
+  if (await storeTemplate({...value,merchant},id)) setTemplateDraft(null);
  }
  function saveTemplate(row: Tx) {
   const template = reusableTransaction(row);
@@ -139,11 +187,7 @@ export default function Ledger({onLogout}:{onLogout:()=>void}){
    setTemplateStatus('사용처 또는 내용, 금액, 날짜를 먼저 입력해 주세요.');
    return;
   }
-  const index = templates.findIndex(item => item.type === template.type && item.merchant === template.merchant);
-  const next = [...templates];
-  if (index < 0) next.push(template);
-  else next[index] = template;
-  changeTemplates(next);
+  void storeTemplate(template);
  }
  function copyToNextMonth(row: Tx) {
   const date = statementDetails(row)?.usedOn ?? row.date;
@@ -310,15 +354,16 @@ export default function Ledger({onLogout}:{onLogout:()=>void}){
  {tab==='settings'&&<div className="settings"><section className="panel"><div className="panel-head"><h2>접근 권한</h2><Lock size={20}/></div><p>공개 주소에서는 로그인 화면만 표시되고, 등록된 소유자만 금융 데이터에 접근할 수 있어요.</p><button className="outline" onClick={onLogout}>로그아웃</button></section><PasswordChange/>
  <section className="panel">
   <div className="panel-head"><h2>거래 템플릿 관리</h2><span>{templates.length}개</span></div>
-  {templates.length===0 && <p className="muted">거래 추가·수정에서 ‘템플릿에 저장’을 누르면 여기에 표시돼요.</p>}
-  {templates.map((item,index)=><div className="due-row" key={item.type+':'+item.merchant}>
+  {!templatesReady && <button type="button" className="outline" onClick={()=>void loadTemplates()}>템플릿 다시 불러오기</button>}
+  {templatesReady && templates.length===0 && <p className="muted">거래 추가·수정에서 ‘템플릿에 저장’을 누르면 여기에 표시돼요.</p>}
+  {templates.map(item=><div className="due-row" key={item.id}>
    <div><b>{item.merchant}</b><small>매월 {item.day}일 · {item.category} · {won(item.amount)}</small></div>
    <div className="actions">
-    <button type="button" className="icon-btn" aria-label={item.merchant+' 템플릿 수정'} onClick={()=>{setTemplateStatus('');setTemplateDraft({index,value:{...item}})}}><Pencil size={16}/></button>
-    <button type="button" className="icon-btn" aria-label={item.merchant+' 템플릿 삭제'} onClick={()=>{if(confirm(item.merchant+' 템플릿을 삭제할까요?'))changeTemplates(templates.filter((_,position)=>position!==index))}}><Trash2 size={16}/></button>
+    <button type="button" className="icon-btn" aria-label={item.merchant+' 템플릿 수정'} onClick={()=>{setTemplateStatus('');setTemplateDraft({id:item.id,value:{type:item.type,merchant:item.merchant,amount:item.amount,category:item.category,method:item.method,note:item.note,day:item.day}})}}><Pencil size={16}/></button>
+    <button type="button" className="icon-btn" aria-label={item.merchant+' 템플릿 삭제'} onClick={()=>{if(confirm(item.merchant+' 템플릿을 삭제할까요?'))void removeTemplate(item.id)}}><Trash2 size={16}/></button>
    </div>
   </div>)}
-  <p className="muted">이 기기에 저장된 템플릿이에요.</p>
+  <p className="muted">계정에 저장된 템플릿이에요.</p>
   {!templateDraft && !editor && templateStatus && <p className="muted" role="status">{templateStatus}</p>}
  </section>
  <section className="panel"><div className="panel-head"><h2>데이터 백업</h2><Download size={20}/></div><p>거래 내역, 할부 일정, 저축 기록과 월별 목표를 JSON 파일로 보관할 수 있어요.</p><button className="outline" onClick={exportData} disabled={!loaded}><Download size={16}/> JSON 백업</button></section><section className="panel"><div className="panel-head"><h2>카드 문자 자동화</h2></div><p>아이폰 단축어를 통해 신한 체크카드(3355)와 신한 신용카드(1448) 국내 일시불 승인 문자를 자동 등록해요.</p><p>거래일은 문자 승인일로 기록하고, 신한 신용카드는 매월 1일부터 말일까지의 이용 건이 다음 달 15일에 청구돼요. 할부와 취소 문자는 수동으로 기록해 주세요.</p></section></div>}
@@ -333,16 +378,16 @@ export default function Ledger({onLogout}:{onLogout:()=>void}){
    <label htmlFor="template-day">매월 며칠</label><input id="template-day" required type="number" min="1" max="31" step="1" value={templateDraft.value.day||''} onChange={event=>setTemplateDraft({...templateDraft,value:{...templateDraft.value,day:Number(event.target.value)}})}/>
    <label htmlFor="template-note">메모 (선택)</label><input id="template-note" maxLength={500} value={templateDraft.value.note} onChange={event=>setTemplateDraft({...templateDraft,value:{...templateDraft.value,note:event.target.value}})}/>
    {templateStatus && <p className="alert" role="status">{templateStatus}</p>}
-   <button type="submit" className="primary full">템플릿 저장</button>
+   <button type="submit" className="primary full" disabled={templateBusy}>템플릿 저장</button>
   </form>
  </section>
  </div>}
  {editor&&<div className="overlay" onClick={()=>!busy&&setEditor(null)}><section className="modal" role="dialog" aria-modal="true" aria-label="거래 편집" onClick={e=>e.stopPropagation()}><div className="panel-head"><h2>{editor.id?'거래 수정':'거래 추가'}</h2><button className="icon-btn" aria-label="닫기" onClick={()=>setEditor(null)}><X size={21}/></button></div><form onSubmit={save}>
  {!editor.id && templates.length>0 && <details className="installment-box">
   <summary>저장한 거래 템플릿</summary>
-  {templates.map((item, index) => <div className="due-row" key={item.type + ':' + item.merchant}>
+  {templates.map(item => <div className="due-row" key={item.id}>
    <button className="textbtn" type="button" onClick={() => {setEditor(draftFromTemplate(item, editor.date.slice(0, 7)));setTemplateStatus('템플릿을 불러왔어요. 내용 확인 후 저장해 주세요.')}}>{item.merchant} · {won(item.amount)}</button>
-   <button className="icon-btn" type="button" aria-label={item.merchant + ' 템플릿 삭제'} onClick={() => changeTemplates(templates.filter((_, position) => position !== index))}><Trash2 size={15}/></button>
+   <button className="icon-btn" type="button" aria-label={item.merchant + ' 템플릿 삭제'} disabled={templateBusy} onClick={() => void removeTemplate(item.id)}><Trash2 size={15}/></button>
   </div>)}
  </details>}
  <div className="type-switch transaction-switch">{(['expense','income','saving','withdrawal'] as const).map(type=><button key={type} type="button" className={'tx-choice-'+type+(editor.type===type?' selected':'')} onClick={()=>{if(editor.type===type)return;if(editor.installments.length&&!confirm('현재 할부 일정을 삭제하고 거래 유형을 변경할까요?'))return;setEditor({...editor,type,category:type==='expense'?'식비':type==='income'?'급여':type==='saving'?'저축':'저축 인출',method:isSavings(type)?'이체':editor.method,dueMonth:null,installments:[]})}}>{type==='expense'?'지출':type==='income'?'수입':type==='saving'?'저축':'인출'}</button>)}</div>
@@ -354,7 +399,7 @@ export default function Ledger({onLogout}:{onLogout:()=>void}){
  {editor.installments.length>0&&<div className="installment-box"><div className="panel-head"><h2>월별 청구 일정</h2><button className="textbtn" type="button" onClick={()=>{setEditor({...editor,installments:splitInstallments(editor.amount,editor.installments.length,editor.dueMonth!).map((p,i)=>({...p,fee:editor.installments[i].fee}))})}}>원금 재계산</button></div><p className="muted">수수료는 실제 청구서 기준으로 입력하세요.</p><div className="installment-grid installment-labels"><span>결제월</span><span>원금</span><span>수수료</span></div>{editor.installments.map((p,i)=><div className="installment-grid" key={i}><span>{p.month}<small>{i+1}회차</small></span><input aria-label={p.month+' 원금'} required type="number" min="0" max="10000000000" step="1" value={p.principal} onChange={e=>setEditor({...editor,installments:editor.installments.map((v,j)=>j===i?{...v,principal:Number(e.target.value)}:v)})}/><input aria-label={p.month+' 수수료'} required type="number" min="0" max="10000000000" step="1" value={p.fee} onChange={e=>setEditor({...editor,installments:editor.installments.map((v,j)=>j===i?{...v,fee:Number(e.target.value)}:v)})}/></div>)}<div className="installment-totals"><span>총 청구 예정</span><b>{won(editor.installments.reduce((s,p)=>s+totalPayment(p),0))}</b></div><div className="muted">원금 {won(editor.installments.reduce((s,p)=>s+p.principal,0))} + 수수료 {won(editor.installments.reduce((s,p)=>s+p.fee,0))}</div>{editor.installments.reduce((s,p)=>s+p.principal,0)!==editor.amount&&<p className="alert">원금 합계가 구매 금액과 달라요. 실제 청구 금액을 수정한 경우 그대로 저장할 수 있어요.</p>}</div>}</div>}
  <label>메모 (선택)</label><input maxLength={500} value={editor.note} onChange={e=>setEditor({...editor,note:e.target.value})} placeholder="기억하고 싶은 내용"/>
  <div className="form-grid opening-form">
-  <button type="button" className="outline" disabled={busy} onClick={() => saveTemplate(editor)}>템플릿에 저장</button>
+  <button type="button" className="outline" disabled={busy || templateBusy || !templatesReady} onClick={() => saveTemplate(editor)}>템플릿에 저장</button>
   {editor.id && <button type="button" className="outline" disabled={busy} onClick={() => copyToNextMonth(editor)}>다음 달로 복사</button>}
  </div>
  {templateStatus && <p className="muted" role="status">{templateStatus}</p>}
