@@ -13,7 +13,7 @@ h1{font-size:32px;letter-spacing:-1.5px;line-height:1.25}
 h2{font-size:17px;letter-spacing:-.4px}
 b,strong{font-weight:650;font-variant-numeric:tabular-nums}
 .app{min-height:100vh;display:grid;grid-template-columns:220px minmax(0,1fr)}
-aside{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);padding:36px 22px 24px;display:flex;flex-direction:column;background:#f1f1f1}
+aside{position:sticky;top:0;height:100vh;padding:36px 22px 24px;display:flex;flex-direction:column;background:#f1f1f1}
 .brand{display:flex;gap:10px;align-items:center;font-size:20px;font-weight:850;letter-spacing:-1.2px;margin:0 10px 46px}
 .brand>div span{font-weight:450}
 .brandmark{display:grid;gap:4px;border:1.7px solid var(--ink);padding:5px;width:26px;}
@@ -209,7 +209,7 @@ h1{font-size:24px}
 
 /* MONEY LOG / monochrome */
 body{font-size:16px;line-height:1.5}
-aside{background:#ffffff;border-right:1px solid var(--line)}
+aside{background:#ffffff;}
 .brand{font-size:22px;letter-spacing:-1.35px}
 .nav{color:#595959;font-size:15px;min-height:48px;}
 .nav:hover{background:#f4f4f4;color:var(--ink)}
@@ -747,3 +747,5 @@ button, input, select, textarea { border-radius: 0; }
 .app main .panel.receipt-edge {
   border: 0;
 }
+
+.ledger-frame .app > aside { border-right: 0; }
