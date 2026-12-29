@@ -16,7 +16,7 @@ const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
 const monthLabel=(m:string)=>m.slice(0,4)+'년 '+Number(m.slice(5))+'월';
 // Imported statement rows use the billing date as the transaction date.
 function statementDetails(row: Tx) {
- const match = row.note?.match(/^신한 (\d{1,2})월 청구\s*·\s*이용일 (\d{4}-\d{2}-\d{2})\s*·\s*(일시불|할부[^\r\n]*)$/);
+ const match = row.note?.match(/^신한 (\d{1,2})월 청구\s*·\s*이용일 (\d{4}-\d{2}-\d{2})\s*·\s*(일시불(?:\s*·[^\r\n]*)?|할부[^\r\n]*)$/);
  if (row.method !== '신용카드' || !match || row.date.slice(5) !== match[1].padStart(2, '0') + '-15') return null;
  return { usedOn: match[2], payment: match[3] };
 }
