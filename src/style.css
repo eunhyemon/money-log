@@ -622,9 +622,9 @@ body, button, input, select, textarea {
 .ledger-frame .ledger-heading button:focus-visible,
 .ledger-frame .monthline button:focus-visible { outline-color: #f5f5f5; }
 
-/* Normalize Safari's native date and month boxes to the form grid. */
-.modal .form-grid input[type="date"],
-.modal .form-grid input[type="month"] {
+/* Normalize Safari's native date and month boxes inside dialogs. */
+.modal input[type="date"],
+.modal input[type="month"] {
   -webkit-appearance: none;
   appearance: none;
   display: block;
@@ -638,8 +638,8 @@ body, button, input, select, textarea {
   text-align: left;
 }
 
-.modal .form-grid input[type="date"]::-webkit-date-and-time-value,
-.modal .form-grid input[type="month"]::-webkit-date-and-time-value {
+.modal input[type="date"]::-webkit-date-and-time-value,
+.modal input[type="month"]::-webkit-date-and-time-value {
   display: flex;
   align-items: center;
   min-height: 44px;
