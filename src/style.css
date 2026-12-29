@@ -723,3 +723,6 @@ button, input, select, textarea { border-radius: 0; }
   border-bottom: 0;
 }
 .login-box .brand { display: none; }
+
+.login-receipt-heading { margin-bottom: 19px; }
+.login-receipt-heading h1 { font-size: clamp(25px, 5vw, 32px); }
