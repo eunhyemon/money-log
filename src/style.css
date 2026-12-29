@@ -744,7 +744,8 @@ button, input, select, textarea { border-radius: 0; }
 
 .month-receipt,
 .login-box,
-.app main .panel.receipt-edge {
+.modal,
+.app main :is(.panel, .metric, .wish-card) {
   border: 0;
 }
 
