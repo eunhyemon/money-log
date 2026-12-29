@@ -45,7 +45,7 @@ const categoryEmoji: Record<string,string> = {
   '취미':'🎨','호두':'🐈','의료':'🩹','고정비':'🏠','여행':'🧳','기타':'🧾','급여':'💼',
   '기타수입':'💰','저축':'🐷','저축 인출':'🏦'
 };
-const printer = String.raw`   .--------.
+export const printer = String.raw`   .--------.
    |  - - - |
  .-+--------+-.
  |     [=]    |
