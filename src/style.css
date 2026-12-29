@@ -422,7 +422,7 @@ body, button, input, select, textarea {
   background: var(--paper);
   box-shadow: 0 10px 24px #27273116;
 }
-.month-receipt::after {
+.month-receipt::after, .receipt-edge::after {
   content: '';
   position: absolute;
   inset: auto 0 -7px;
@@ -691,3 +691,11 @@ button, input, select, textarea { border-radius: 0; }
 .mobile-meta .transaction-tag { padding: 0 3px; }
 
 .monthctrl[aria-label="결제 내역 페이지"] { justify-content: center; margin-top: 12px; }
+
+.app main .panel.receipt-edge {
+  position: relative;
+  border-bottom: 0;
+  margin-bottom: 8px;
+}
+.budget-stat { border-top: 1px dashed #aaaab2; }
+.receipt-edge .due-row:not(:last-child) { border-bottom: 1px dashed #aaaab2; }
