@@ -22,9 +22,9 @@ Deno.serve(async (req: Request) => {
     const body = JSON.parse(raw);
     if (typeof body.message !== "string" || body.message.length > 2000) return response(400, { error: "message must be SMS text" });
     const text = body.message.trim().replace(/\s+/g, " ");
-    const match = text.match(/\[신한체크승인\]\s*.+?\(3355\)\s*(\d{2})\/(\d{2})\s+(\d{2}:\d{2})\s*\(금액\)\s*([\d,]+)원\s+(.+)$/);
+    const match = text.match(/\[신한체크승인\]\s*.+?\((?:3355|0809)\)\s*(\d{2})\/(\d{2})\s+(\d{2}:\d{2})\s*\(금액\)\s*([\d,]+)원\s+(.+)$/);
     const credit = text.match(/^(\[Web발신\]\s*)?신한카드\(1448\)\s*승인\s+.+?\s+([\d,]+)원\s*\(일시불\)\s*(\d{2})\/(\d{2})\s+(\d{2}:\d{2})\s+(.+?)(?:\s+누적\s*[\d,]+원)?$/);
-    if ((!match && !credit) || /취소/.test(text)) return response(400, { error: "지원 형식: 신한 체크 3355 또는 신한 신용 1448 국내 일시불 승인 문자" });
+    if ((!match && !credit) || /취소/.test(text)) return response(400, { error: "지원 형식: 신한 체크 3355·0809 또는 신한 신용 1448 국내 일시불 승인 문자" });
     const [, mm, dd, time, amountText, merchant] = match ?? [null, credit![3], credit![4], credit![5], credit![2], credit![6]];
     const amount = Number(amountText.replaceAll(",", ""));
     if (!Number.isSafeInteger(amount) || amount < 1 || amount > 10000000000 || merchant.length > 120 || !merchant.trim()) return response(400, { error: "Invalid payment" });
