@@ -104,13 +104,33 @@ export default function Ledger({onLogout}:{onLogout:()=>void}){
   } catch { return []; }
  });
  const [templateStatus, setTemplateStatus] = useState('');
+ const [templateDraft, setTemplateDraft] = useState<{index: number; value: TransactionTemplate} | null>(null);
  function changeTemplates(next: TransactionTemplate[]) {
   try {
    localStorage.setItem('budget-book-transaction-templates', JSON.stringify(next));
    setTemplates(next);
    setTemplateStatus('템플릿 목록을 저장했어요.');
+   return true;
   } catch {
    setTemplateStatus('이 기기에 템플릿을 저장하지 못했어요.');
+   return false;
+  }
+ }
+ function saveTemplateEdit(event: FormEvent) {
+  event.preventDefault();
+  if (!templateDraft) return;
+  const {index, value} = templateDraft;
+  const merchant = value.merchant.trim();
+  if (!merchant) {
+   setTemplateStatus('템플릿 이름을 입력해 주세요.');
+   return;
+  }
+  if (templates.some((item, position) => position !== index && item.type === value.type && item.merchant === merchant)) {
+   setTemplateStatus('같은 유형에 이미 이 이름으로 저장한 템플릿이 있어요.');
+   return;
+  }
+  if (changeTemplates(templates.map((item, position) => position === index ? {...value, merchant} : item))) {
+   setTemplateDraft(null);
   }
  }
  function saveTemplate(row: Tx) {
@@ -287,9 +307,36 @@ export default function Ledger({onLogout}:{onLogout:()=>void}){
  <section className="panel recent"><div className="panel-head"><h2>기초 자산</h2></div><p className="muted">가계부의 첫 저축 기록 이전에 보유하던 저축액입니다. 월이 바뀌어도 유지되고 월 예산에는 영향을 주지 않아요.</p><form className="goal-form opening-form" onSubmit={async e=>{e.preventDefault();if(await mutate({action:'opening',amount:Number(openingInput)}))setNotice('기초 자산을 저장했어요.')}}><div className="amount-input"><span>₩</span><input aria-label="기초 자산" type="number" required min="0" max="10000000000" step="1" value={openingInput} onChange={e=>setOpeningInput(e.target.value)}/></div><button className="primary" disabled={busy||!loaded}>자산 저장</button></form></section>
  <section className="panel recent"><div className="panel-head"><h2>월 저축 목표</h2></div><form className="goal-form" onSubmit={async e=>{e.preventDefault();if(await mutate({action:'saving_goal',month,amount:Number(savingGoalInput)}))setNotice('저축 목표를 저장했어요.')}}><div className="amount-input"><span>₩</span><input aria-label="월 저축 목표" type="number" min="0" max="10000000000" step="1" value={savingGoalInput} onChange={e=>setSavingGoalInput(e.target.value)} placeholder="0"/></div><button className="primary" disabled={busy}>목표 저장</button></form><div className="progress"><div style={{width:savingGoal?Math.max(0,Math.min(100,netSaved/savingGoal*100))+'%':'0%'}}/></div><p className="muted">{savingGoal?Math.round(netSaved/savingGoal*100)+'% 달성 · 남은 목표 '+won(Math.max(0,savingGoal-netSaved)):'목표 금액을 설정해 주세요.'}</p></section>
  <section className="panel recent"><div className="panel-head"><h2>저축 입출금</h2><button className="outline" onClick={()=>add('withdrawal')}>인출 기록</button></div>{table(savingRows)}</section></>}
- {tab==='settings'&&<div className="settings"><section className="panel"><div className="panel-head"><h2>접근 권한</h2><Lock size={20}/></div><p>공개 주소에서는 로그인 화면만 표시되고, 등록된 소유자만 금융 데이터에 접근할 수 있어요.</p><button className="outline" onClick={onLogout}>로그아웃</button></section><PasswordChange/><section className="panel"><div className="panel-head"><h2>데이터 백업</h2><Download size={20}/></div><p>거래 내역, 할부 일정, 저축 기록과 월별 목표를 JSON 파일로 보관할 수 있어요.</p><button className="outline" onClick={exportData} disabled={!loaded}><Download size={16}/> JSON 백업</button></section><section className="panel"><div className="panel-head"><h2>카드 문자 자동화</h2></div><p>아이폰 단축어를 통해 신한 체크카드(3355)와 신한 신용카드(1448) 국내 일시불 승인 문자를 자동 등록해요.</p><p>거래일은 문자 승인일로 기록하고, 신한 신용카드는 매월 1일부터 말일까지의 이용 건이 다음 달 15일에 청구돼요. 할부와 취소 문자는 수동으로 기록해 주세요.</p></section></div>}
+ {tab==='settings'&&<div className="settings"><section className="panel"><div className="panel-head"><h2>접근 권한</h2><Lock size={20}/></div><p>공개 주소에서는 로그인 화면만 표시되고, 등록된 소유자만 금융 데이터에 접근할 수 있어요.</p><button className="outline" onClick={onLogout}>로그아웃</button></section><PasswordChange/>
+ <section className="panel">
+  <div className="panel-head"><h2>거래 템플릿 관리</h2><span>{templates.length}개</span></div>
+  {templates.length===0 && <p className="muted">거래 추가·수정에서 ‘템플릿에 저장’을 누르면 여기에 표시돼요.</p>}
+  {templates.map((item,index)=><div className="due-row" key={item.type+':'+item.merchant}>
+   <div><b>{item.merchant}</b><small>매월 {item.day}일 · {item.category} · {won(item.amount)}</small></div>
+   <div className="actions">
+    <button type="button" className="icon-btn" aria-label={item.merchant+' 템플릿 수정'} onClick={()=>{setTemplateStatus('');setTemplateDraft({index,value:{...item}})}}><Pencil size={16}/></button>
+    <button type="button" className="icon-btn" aria-label={item.merchant+' 템플릿 삭제'} onClick={()=>{if(confirm(item.merchant+' 템플릿을 삭제할까요?'))changeTemplates(templates.filter((_,position)=>position!==index))}}><Trash2 size={16}/></button>
+   </div>
+  </div>)}
+  <p className="muted">이 기기에 저장된 템플릿이에요.</p>
+  {!templateDraft && !editor && templateStatus && <p className="muted" role="status">{templateStatus}</p>}
+ </section>
+ <section className="panel"><div className="panel-head"><h2>데이터 백업</h2><Download size={20}/></div><p>거래 내역, 할부 일정, 저축 기록과 월별 목표를 JSON 파일로 보관할 수 있어요.</p><button className="outline" onClick={exportData} disabled={!loaded}><Download size={16}/> JSON 백업</button></section><section className="panel"><div className="panel-head"><h2>카드 문자 자동화</h2></div><p>아이폰 단축어를 통해 신한 체크카드(3355)와 신한 신용카드(1448) 국내 일시불 승인 문자를 자동 등록해요.</p><p>거래일은 문자 승인일로 기록하고, 신한 신용카드는 매월 1일부터 말일까지의 이용 건이 다음 달 15일에 청구돼요. 할부와 취소 문자는 수동으로 기록해 주세요.</p></section></div>}
  </main>
  {notice&&<div className="toast"><Check size={17}/>{notice}</div>}
+ {templateDraft && <div className="overlay" onClick={()=>{setTemplateDraft(null);setTemplateStatus('')}}>
+ <section className="modal" role="dialog" aria-modal="true" aria-labelledby="template-edit-title" onClick={event=>event.stopPropagation()}>
+  <div className="panel-head"><h2 id="template-edit-title">템플릿 수정</h2><button type="button" className="icon-btn" aria-label="닫기" onClick={()=>{setTemplateDraft(null);setTemplateStatus('')}}><X size={20}/></button></div>
+  <form onSubmit={saveTemplateEdit}>
+   <label htmlFor="template-name">이름</label><input id="template-name" required maxLength={120} value={templateDraft.value.merchant} onChange={event=>setTemplateDraft({...templateDraft,value:{...templateDraft.value,merchant:event.target.value}})}/>
+   <label htmlFor="template-amount">금액 (원)</label><input id="template-amount" required type="number" min="1" max="10000000000" step="1" value={templateDraft.value.amount||''} onChange={event=>setTemplateDraft({...templateDraft,value:{...templateDraft.value,amount:Number(event.target.value)}})}/>
+   <label htmlFor="template-day">매월 며칠</label><input id="template-day" required type="number" min="1" max="31" step="1" value={templateDraft.value.day||''} onChange={event=>setTemplateDraft({...templateDraft,value:{...templateDraft.value,day:Number(event.target.value)}})}/>
+   <label htmlFor="template-note">메모 (선택)</label><input id="template-note" maxLength={500} value={templateDraft.value.note} onChange={event=>setTemplateDraft({...templateDraft,value:{...templateDraft.value,note:event.target.value}})}/>
+   {templateStatus && <p className="alert" role="status">{templateStatus}</p>}
+   <button type="submit" className="primary full">템플릿 저장</button>
+  </form>
+ </section>
+ </div>}
  {editor&&<div className="overlay" onClick={()=>!busy&&setEditor(null)}><section className="modal" role="dialog" aria-modal="true" aria-label="거래 편집" onClick={e=>e.stopPropagation()}><div className="panel-head"><h2>{editor.id?'거래 수정':'거래 추가'}</h2><button className="icon-btn" aria-label="닫기" onClick={()=>setEditor(null)}><X size={21}/></button></div><form onSubmit={save}>
  {!editor.id && templates.length>0 && <details className="installment-box">
   <summary>저장한 거래 템플릿</summary>
