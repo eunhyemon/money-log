@@ -422,7 +422,7 @@ body, button, input, select, textarea {
   background: var(--paper);
   box-shadow: 0 10px 24px #27273116;
 }
-.month-receipt::after, .receipt-edge::after {
+.month-receipt::after, .receipt-edge::after, .login-box::after {
   content: '';
   position: absolute;
   inset: auto 0 -7px;
@@ -716,3 +716,10 @@ button, input, select, textarea { border-radius: 0; }
   border-bottom: 0;
 }
 .calendar-panel .day-head { border-top: 0; }
+
+.login-box {
+  position: relative;
+  padding: 24px;
+  border-bottom: 0;
+}
+.login-box .brand { display: none; }
