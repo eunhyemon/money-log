@@ -741,3 +741,9 @@ button, input, select, textarea { border-radius: 0; }
 }
 .login-receipt-heading { min-width: 0; }
 .login-receipt-heading .receipt-print { max-width: 100%; }
+
+.month-receipt,
+.login-box,
+.app main .panel.receipt-edge {
+  border: 0;
+}
