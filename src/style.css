@@ -756,7 +756,7 @@ button, input, select, textarea { border-radius: 0; }
   align-items: stretch;
   min-width: 0;
   margin-bottom: 12px;
-  background: var(--paper);
+  background: var(--accent-green);
   color: var(--ink);
 }
 .challenge-marquee-window { flex: 1; min-width: 0; overflow: hidden; }
@@ -769,7 +769,7 @@ button, input, select, textarea { border-radius: 0; }
 .challenge-marquee-group { display: flex; flex: 1 0 auto; justify-content: space-around; }
 .challenge-marquee button { min-height: 36px; color: inherit; white-space: nowrap; }
 .challenge-marquee-group button { padding-inline: 14px; }
-.challenge-marquee-toggle { padding-inline: 8px; border-left: 1px dashed #aaaab2; }
+.challenge-marquee-toggle { padding-inline: 8px; border-left: 1px dashed currentColor; }
 .challenge-marquee[data-paused="true"] .challenge-marquee-track,
 .challenge-marquee-window:hover .challenge-marquee-track,
 .challenge-marquee-window:focus-within .challenge-marquee-track { animation-play-state: paused; }
