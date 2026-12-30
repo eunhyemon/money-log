@@ -22,29 +22,61 @@ function shiftDate(date: string, days: number) {
 const money = (amount: number) => amount.toLocaleString('ko-KR') + '원';
 const challengeFields = 'id,title,starts_on,ends_on,spending_limit,categories';
 
-export default function Challenges({expenses, categories, today, transactionsReady}: {
- expenses: Expense[];
- categories: string[];
- today: string;
- transactionsReady: boolean;
-}) {
+export function useChallenges() {
  const [challenges, setChallenges] = useState<Challenge[]>([]);
- const [draft, setDraft] = useState<Challenge | null>(null);
  const [loading, setLoading] = useState(true);
- const [busy, setBusy] = useState(false);
- const [error, setError] = useState('');
+ const [loadError, setLoadError] = useState('');
 
  async function loadChallenges() {
   if (!supabase) return;
   setLoading(true);
-  setError('');
+  setLoadError('');
   const result = await supabase.from('money_log_challenges').select(challengeFields).order('starts_on', {ascending: false});
-  if (result.error) setError('챌린지를 불러오지 못했어요.');
+  if (result.error) setLoadError('챌린지를 불러오지 못했어요.');
   else setChallenges(result.data);
   setLoading(false);
  }
 
  useEffect(() => { void loadChallenges(); }, []);
+ return {challenges, setChallenges, loading, loadError, loadChallenges};
+}
+
+export function ChallengeMarquee({challenges,today,onOpen}: {
+ challenges: Challenge[];
+ today: string;
+ onOpen: (id: string) => void;
+}) {
+ const [paused,setPaused] = useState(false);
+ const active = challenges.filter(challenge => challenge.id && challenge.starts_on <= today && challenge.ends_on >= today);
+ const shortDate = (date: string) => Number(date.slice(5,7)) + '.' + Number(date.slice(8,10));
+ if (!active.length) return null;
+ const renderLinks = (duplicate: boolean) => active.map(challenge =>
+  <button key={challenge.id} type="button" tabIndex={duplicate ? -1 : undefined} onClick={()=>challenge.id && onOpen(challenge.id)}>
+   {shortDate(challenge.starts_on)}–{shortDate(challenge.ends_on)} · {challenge.title} 진행 중 <span aria-hidden="true">→</span>
+  </button>
+ );
+ return <div className="challenge-marquee" data-paused={paused}>
+  <div className="challenge-marquee-window">
+   <div className="challenge-marquee-track">
+    <div className="challenge-marquee-group">{renderLinks(false)}</div>
+    <div className="challenge-marquee-group challenge-marquee-copy" aria-hidden="true">{renderLinks(true)}</div>
+   </div>
+  </div>
+  <button type="button" className="challenge-marquee-toggle" aria-label={paused?'챌린지 띠 재생':'챌린지 띠 정지'} onClick={()=>setPaused(value=>!value)}>{paused?'재생':'정지'}</button>
+ </div>;
+}
+
+export default function Challenges({expenses, categories, today, transactionsReady, challengeStore}: {
+ expenses: Expense[];
+ categories: string[];
+ today: string;
+ transactionsReady: boolean;
+ challengeStore: ReturnType<typeof useChallenges>;
+}) {
+ const {challenges,setChallenges,loading,loadError,loadChallenges} = challengeStore;
+ const [draft, setDraft] = useState<Challenge | null>(null);
+ const [busy, setBusy] = useState(false);
+ const [error, setError] = useState('');
 
  function addChallenge() {
   const weekday = new Date(today + 'T00:00:00Z').getUTCDay();
@@ -109,7 +141,7 @@ export default function Challenges({expenses, categories, today, transactionsRea
     ? total + row.amount : total, 0);
   const remaining = challenge.spending_limit - spent;
   const status = today < challenge.starts_on ? '시작 전' : today > challenge.ends_on ? '종료' : '진행 중';
-  return <article className="installment-box" key={challenge.id}>
+  return <article className="installment-box challenge-card" key={challenge.id} id={'challenge-'+challenge.id} tabIndex={-1}>
    <div className="panel-head"><h2>{challenge.title}</h2><span>{status}</span></div>
    <p className="muted">{challenge.starts_on} ~ {challenge.ends_on} · {challenge.categories.join(', ')}</p>
    {transactionsReady ? <>
@@ -130,8 +162,8 @@ export default function Challenges({expenses, categories, today, transactionsRea
  return <section className="panel recent">
   <div className="panel-head"><h2>지출 챌린지</h2><button type="button" className="outline" disabled={loading || busy} onClick={addChallenge}><Plus size={16}/> 챌린지 만들기</button></div>
   {loading && <p className="muted">챌린지를 불러오는 중이에요.</p>}
-  {!draft && error && <p className="alert" role="alert">{error} <button type="button" className="textbtn" onClick={()=>void loadChallenges()}>다시 불러오기</button></p>}
-  {!loading && !error && !upcoming.length && <p className="muted">진행 중이거나 예정된 챌린지가 없어요.</p>}
+  {!draft && (loadError || error) && <p className="alert" role="alert">{loadError || error} <button type="button" className="textbtn" onClick={()=>{setError('');void loadChallenges()}}>다시 불러오기</button></p>}
+  {!loading && !loadError && !error && !upcoming.length && <p className="muted">진행 중이거나 예정된 챌린지가 없어요.</p>}
   {upcoming.map(renderChallenge)}
   {completed.length > 0 && <details className="opening-form"><summary>지난 챌린지 ({completed.length})</summary>{completed.map(renderChallenge)}</details>}
   {draft && <div className="overlay" onClick={()=>{if(!busy){setDraft(null);setError('')}}}>

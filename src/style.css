@@ -750,3 +750,35 @@ button, input, select, textarea { border-radius: 0; }
 }
 
 .ledger-frame .app > aside { border-right: 0; }
+
+.challenge-marquee {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  margin-bottom: 12px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.challenge-marquee-window { flex: 1; min-width: 0; overflow: hidden; }
+.challenge-marquee-track {
+  display: flex;
+  width: max-content;
+  min-width: 200%;
+  animation: challenge-marquee-scroll 14s linear infinite;
+}
+.challenge-marquee-group { display: flex; flex: 1 0 auto; justify-content: space-around; }
+.challenge-marquee button { min-height: 36px; color: inherit; white-space: nowrap; }
+.challenge-marquee-group button { padding-inline: 14px; }
+.challenge-marquee-toggle { padding-inline: 8px; border-left: 1px dashed #aaaab2; }
+.challenge-marquee[data-paused="true"] .challenge-marquee-track,
+.challenge-marquee-window:hover .challenge-marquee-track,
+.challenge-marquee-window:focus-within .challenge-marquee-track { animation-play-state: paused; }
+.challenge-card { scroll-margin-top: 72px; }
+.challenge-card:focus { outline: 1px dashed currentColor; outline-offset: 3px; }
+@keyframes challenge-marquee-scroll { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .challenge-marquee-track { width: 100%; min-width: 0; animation: none; }
+  .challenge-marquee-group { flex-wrap: wrap; min-width: 0; }
+  .challenge-marquee-group button { white-space: normal; }
+  .challenge-marquee-copy, .challenge-marquee-toggle { display: none; }
+}

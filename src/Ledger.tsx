@@ -1,6 +1,6 @@
 import {supabase} from './supabase';
 import PasswordChange from './PasswordChange';
-import Challenges from './Challenges';
+import Challenges,{ChallengeMarquee,useChallenges} from './Challenges';
 import Wishlist,{type Wish} from './Wishlist';
 import {Installment,TxType,shift,isSavings,splitInstallments,totalPayment,validInstallments} from './finance';
 import {useEffect,useMemo,useState,FormEvent} from 'react';
@@ -199,6 +199,17 @@ export default function Ledger({onLogout}:{onLogout:()=>void}){
  useEffect(() => {
   if (!editor) setTemplateStatus('');
  }, [editor]);
+ const challengeStore = useChallenges();
+ const [challengeJump, setChallengeJump] = useState<string|null>(null);
+ useEffect(() => {
+  if (tab !== 'home' || !challengeJump) return;
+  const card = document.getElementById('challenge-' + challengeJump);
+  if (card) {
+   card.focus({preventScroll:true});
+   card.scrollIntoView({block:'start'});
+   setChallengeJump(null);
+  }
+ }, [tab,challengeJump,challengeStore.challenges]);
  const [opening,setOpening]=useState(0),[openingInput,setOpeningInput]=useState('0'),[wishes,setWishes]=useState<Wish[]>([]),[typeFilter,setTypeFilter]=useState('all'),[selectedDate,setSelectedDate]=useState(today());
  async function load(){if(!supabase)throw new Error('연결되지 않았어요.');const all:Tx[]=[];const pageSize=500;for(let offset=0;;offset+=pageSize){const t=await supabase.from('money_log_transactions').select('id,date,type,merchant,amount,category,method,dueMonth:due_month,note,source,installments,includeInAllowance:include_in_allowance').order('date',{ascending:false}).order('id',{ascending:true}).range(offset,offset+pageSize-1);if(t.error)throw new Error('거래를 불러오지 못했어요.');const page=(t.data||[]) as Tx[];all.push(...page);if(page.length<pageSize)break}const b=await supabase.from('money_log_budgets').select('month,amount,saving_target');if(b.error)throw new Error('예산을 불러오지 못했어요.');const [a,w]=await Promise.all([supabase.from('money_log_assets').select('opening_amount').maybeSingle(),supabase.from('money_log_wishlist').select('id,name,image_url,product_url,price,currency,category,priority,target_month,note,status,transaction_id').order('created_at',{ascending:false})]);if(a.error||w.error)throw new Error('기초 자산 또는 위시리스트를 불러오지 못했어요.');setOpening(Number(a.data?.opening_amount||0));setOpeningInput(String(a.data?.opening_amount||0));setWishes((w.data||[]) as Wish[]);setRows(all);setBudgets((b.data||[]) as Budget[]);setLoaded(true);setError('')}
  useEffect(()=>{load().catch(e=>setError(e.message))},[]);
@@ -294,6 +305,7 @@ export default function Ledger({onLogout}:{onLogout:()=>void}){
  </button>
  <nav id="ledger-menu" aria-label="가계부 메뉴">{sections.map(s=><button key={s.id} aria-current={tab===s.id?'page':undefined} onClick={()=>{setTab(s.id);setMenuOpen(false)}} className={tab===s.id?'nav active':'nav'}><s.icon size={19}/><span>{s.name}</span></button>)}</nav><div className="side-bottom"><div className="private"><Lock size={13}/> 비공개 · 나만 보기</div><button className="textbtn" onClick={onLogout}>로그아웃</button></div></aside>
  <main>
+ <ChallengeMarquee challenges={challengeStore.challenges} today={today()} onOpen={id=>{setTab('home');setChallengeJump(id)}}/>
  <header className="ledger-heading"><div><h1>{titles[tab]}</h1></div>{tab!=='wishlist'&&<button className="primary add" onClick={()=>add()}><Plus size={19}/> {tab==='savings'?'저축 기록':'거래 추가'}</button>}</header>
  {tab!=='settings'&&<div className="monthline"><div className="monthctrl"><button aria-label="이전 달" className="icon-btn" onClick={()=>setMonth(shift(month,-1))}><ChevronLeft size={20}/></button><span><CalendarDays size={16}/>{monthLabel(month)}</span><button aria-label="다음 달" className="icon-btn" onClick={()=>setMonth(shift(month,1))}><ChevronRight size={20}/></button></div><button className="textbtn" onClick={()=>setMonth(today().slice(0,7))}>이번 달</button></div>}
  {error&&<div className="alert" role="alert">{error} <button className="textbtn" onClick={()=>load().catch(e=>setError(e.message))}>다시 불러오기</button></div>}
@@ -332,7 +344,7 @@ export default function Ledger({onLogout}:{onLogout:()=>void}){
   <p className="receipt-note">생활비에 포함된 거래만 이용일 기준으로 차감</p>
   <div className="receipt-barcode" aria-hidden="true"/>
  </section>
- <Challenges expenses={rows.filter(row=>row.type==='expense').map(row=>({date:statementDetails(row)?.usedOn ?? row.date,category:row.category,amount:row.amount}))} categories={expenseCats} today={today()} transactionsReady={loaded}/>
+ <Challenges challengeStore={challengeStore} expenses={rows.filter(row=>row.type==='expense').map(row=>({date:statementDetails(row)?.usedOn ?? row.date,category:row.category,amount:row.amount}))} categories={expenseCats} today={today()} transactionsReady={loaded}/>
  <div className="savings-summary panel" role="group" aria-label="이번 달 저축"><div><span className="muted">이번 달 순저축</span><strong>{won(netSaved)}</strong></div><div className="saving-mini"><span className="muted">월 목표 {savingGoal?won(savingGoal):"미설정"}</span><div className="progress"><div style={{width:savingGoal?Math.max(0,Math.min(100,saved/savingGoal*100))+"%":"0%"}}/></div></div><button className="textbtn" onClick={()=>setTab("savings")}>저축 관리</button></div><div className="panels"><section className="panel"><div className="panel-head"><h2>카테고리별 소비</h2><span>이번 달</span></div>{categories.length?<><div className="segments">{categories.map(c=><div key={c.name} style={{width:c.amount/spend*100+'%',background:c.color}}/>)}</div><div className="cat-list">{categories.map(c=><div key={c.name}><span className="dot" style={{background:c.color}}/><span>{c.name}</span><span className="pct">{Math.round(c.amount/spend*100)}%</span><b>{won(c.amount)}</b></div>)}</div></>:<div className="empty chart-empty"><div className="empty-ring"/><p>지출을 기록하면 분류별로 볼 수 있어요.</p></div>}</section>
  <section className="panel"><div className="panel-head"><h2>카드 결제 예정</h2><button className="textbtn" onClick={()=>setTab('cards')}>자세히</button></div><div className="bar-list">{upcoming.map(p=><div key={p.month}><div><span>{Number(p.month.slice(5))}월</span><b>{won(p.amount)}</b></div><div className="bar"><i style={{width:p.amount/maxDue*100+'%'}}/></div></div>)}</div><p className="muted">할부 원금과 입력한 수수료 포함</p></section></div>
  </>}
