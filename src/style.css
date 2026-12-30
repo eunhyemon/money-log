@@ -782,3 +782,5 @@ button, input, select, textarea { border-radius: 0; }
   .challenge-marquee-group button { white-space: normal; }
   .challenge-marquee-copy, .challenge-marquee-toggle { display: none; }
 }
+
+.ledger-frame .app aside .mobile-menu-current { display: none; }
