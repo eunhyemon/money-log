@@ -66,12 +66,13 @@ export function ChallengeMarquee({challenges,today,onOpen}: {
  </div>;
 }
 
-export default function Challenges({expenses, categories, today, transactionsReady, challengeStore}: {
+export default function Challenges({expenses, categories, today, transactionsReady, challengeStore, hideHeading}: {
  expenses: Expense[];
  categories: string[];
  today: string;
  transactionsReady: boolean;
  challengeStore: ReturnType<typeof useChallenges>;
+ hideHeading?: boolean;
 }) {
  const {challenges,setChallenges,loading,loadError,loadChallenges} = challengeStore;
  const [draft, setDraft] = useState<Challenge | null>(null);
@@ -160,7 +161,7 @@ export default function Challenges({expenses, categories, today, transactionsRea
  const upcoming = challenges.filter(challenge => challenge.ends_on >= today);
  const completed = challenges.filter(challenge => challenge.ends_on < today);
  return <section className="panel recent">
-  <div className="panel-head"><h2>지출 챌린지</h2><button type="button" className="outline" disabled={loading || busy} onClick={addChallenge}><Plus size={16}/> 챌린지 만들기</button></div>
+  <div className="panel-head">{!hideHeading && <h2>지출 챌린지</h2>}<button type="button" className="outline" disabled={loading || busy} onClick={addChallenge}><Plus size={16}/> 챌린지 만들기</button></div>
   {loading && <p className="muted">챌린지를 불러오는 중이에요.</p>}
   {!draft && (loadError || error) && <p className="alert" role="alert">{loadError || error} <button type="button" className="textbtn" onClick={()=>{setError('');void loadChallenges()}}>다시 불러오기</button></p>}
   {!loading && !loadError && !error && !upcoming.length && <p className="muted">진행 중이거나 예정된 챌린지가 없어요.</p>}
