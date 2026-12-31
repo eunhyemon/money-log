@@ -1,5 +1,6 @@
 import {supabase} from './supabase';
 import PasswordChange from './PasswordChange';
+import CashBalance from './CashBalance';
 import Challenges,{ChallengeMarquee,useChallenges} from './Challenges';
 import Wishlist,{type Wish} from './Wishlist';
 import {Installment,TxType,shift,isSavings,splitInstallments,totalPayment,validInstallments} from './finance';
@@ -344,6 +345,13 @@ export default function Ledger({onLogout}:{onLogout:()=>void}){
   <p className="receipt-note">생활비에 포함된 거래만 이용일 기준으로 차감</p>
   <div className="receipt-barcode" aria-hidden="true"/>
  </section>
+ <CashBalance
+  movements={rows.filter(row=>row.type!=='expense'||row.method!=='신용카드').map(row=>({date:row.date,amount:(row.type==='expense'||row.type==='saving'?-1:1)*row.amount}))}
+  cards={Object.entries(cardRows.reduce<Record<string,number>>((totals,payment)=>{
+   totals[payment.month]=(totals[payment.month]??0)+payment.amount;
+   return totals;
+  },{})).map(([dueMonth,amount])=>({date:dueMonth+'-15',amount,confirmed:confirmedCardPayments[dueMonth]===amount}))}
+  today={currentDate} transactionsReady={loaded}/>
  <Challenges challengeStore={challengeStore} expenses={rows.filter(row=>row.type==='expense').map(row=>({date:statementDetails(row)?.usedOn ?? row.date,category:row.category,amount:row.amount}))} categories={expenseCats} today={today()} transactionsReady={loaded}/>
  <div className="savings-summary panel" role="group" aria-label="이번 달 저축"><div><span className="muted">이번 달 순저축</span><strong>{won(netSaved)}</strong></div><div className="saving-mini"><span className="muted">월 목표 {savingGoal?won(savingGoal):"미설정"}</span><div className="progress"><div style={{width:savingGoal?Math.max(0,Math.min(100,saved/savingGoal*100))+"%":"0%"}}/></div></div><button className="textbtn" onClick={()=>setTab("savings")}>저축 관리</button></div><div className="panels"><section className="panel"><div className="panel-head"><h2>카테고리별 소비</h2><span>이번 달</span></div>{categories.length?<><div className="segments">{categories.map(c=><div key={c.name} style={{width:c.amount/spend*100+'%',background:c.color}}/>)}</div><div className="cat-list">{categories.map(c=><div key={c.name}><span className="dot" style={{background:c.color}}/><span>{c.name}</span><span className="pct">{Math.round(c.amount/spend*100)}%</span><b>{won(c.amount)}</b></div>)}</div></>:<div className="empty chart-empty"><div className="empty-ring"/><p>지출을 기록하면 분류별로 볼 수 있어요.</p></div>}</section>
  <section className="panel"><div className="panel-head"><h2>카드 결제 예정</h2><button className="textbtn" onClick={()=>setTab('cards')}>자세히</button></div><div className="bar-list">{upcoming.map(p=><div key={p.month}><div><span>{Number(p.month.slice(5))}월</span><b>{won(p.amount)}</b></div><div className="bar"><i style={{width:p.amount/maxDue*100+'%'}}/></div></div>)}</div><p className="muted">할부 원금과 입력한 수수료 포함</p></section></div>
