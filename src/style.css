@@ -784,3 +784,5 @@ button, input, select, textarea { border-radius: 0; }
 }
 
 .ledger-frame .app aside .mobile-menu-current { display: none; }
+
+.app main .panel > .panel-head + .budget-stat { border-top: 0; }
